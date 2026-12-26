@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f5f7fb">
+<title>Мой игровой репетитор</title>
+<style>
+:root{--ink:#243047;--muted:#718096;--paper:#f5f7fb;--card:#fff;--line:#e6eaf1;--accent:#536dfe;--good:#16865b;--soft:#eef1ff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;touch-action:manipulation;cursor:pointer} .app{animation:fadeIn .22s ease-out} @keyframes fadeIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}} .screen-in{animation:fadeIn .24s ease-out} .panel{transition:transform .18s ease,box-shadow .18s ease} .item{font-size:62px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;transition:transform .12s ease} .dropzone{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.app{max-width:760px;margin:auto;padding:16px 15px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 18px}
+h1{font-size:23px;line-height:1.15;margin:0} .sub{color:var(--muted);font-size:13px;margin-top:5px}
+.pill{background:#e9edff;color:#4358d8;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:17px;margin-bottom:14px;box-shadow:0 5px 20px #26334a08}
+.welcome{background:linear-gradient(135deg,#eef1ff,#f8f9ff)}
+.welcome h2{font-size:20px;margin:0 0 6px}.welcome p{color:var(--muted);margin:0;font-size:14px;line-height:1.45}
+.section-title{font-size:16px;font-weight:800;margin:20px 2px 11px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.game{border:1px solid var(--line);background:#fff;border-radius:18px;padding:15px 12px;text-align:left;min-height:130px;display:flex;flex-direction:column;justify-content:space-between}
+.game:active,.choice:active,.primary:active{transform:scale(.98)}
+.game .emoji{font-size:34px}.game strong{display:block;font-size:15px;margin-top:9px}.game small{color:var(--muted);font-size:12px}
+.primary{border:0;background:var(--accent);color:#fff;border-radius:15px;padding:14px 18px;font-weight:750;width:100%;margin-top:12px}
+.secondary{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:13px;padding:11px 14px;font-weight:650}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.back{border:0;background:transparent;color:var(--accent);font-weight:750;padding:8px 0}
+.progress{height:7px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:12px 0 18px}.progress span{display:block;height:100%;background:#7c8cff;width:0;transition:width .25s}
+.prompt{text-align:center;font-size:20px;font-weight:800;margin:12px 0 17px}
+.playarea{min-height:270px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px}
+.target{width:118px;height:118px;border:3px dashed #cbd2e2;border-radius:24px;display:flex;align-items:center;justify-content:center;background:#fafbff;font-size:64px}
+.choices{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:14px 0}
+.choice{width:92px;height:92px;border:2px solid var(--line);background:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:49px;box-shadow:0 3px 8px #26334a08}
+.choice.selected{border-color:var(--accent);background:var(--soft)}
+.choice.correct{border-color:#5ac49a;background:#effbf5}
+.choice.wrong{border-color:#f1a3a3;background:#fff3f3}
+.dropzone{width:130px;height:130px;border:3px dashed #aab4ca;border-radius:25px;display:flex;align-items:center;justify-content:center;background:#fafbff;font-size:60px}
+.dropzone.over{background:#eef1ff;border-color:var(--accent)}
+.item{font-size:62px;user-select:none;touch-action:manipulation;cursor:pointer}
+.palette{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+.swatch{width:54px;height:54px;border-radius:50%;border:4px solid white;box-shadow:0 0 0 2px #dce1ea}
+.paint-shape{width:190px;height:190px;display:grid;place-items:center}
+.paint-shape svg{width:100%;height:100%}
+.feedback{text-align:center;min-height:30px;font-weight:750;color:var(--good);margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f7f8fb;border-radius:14px;padding:12px 8px;text-align:center}.stat b{font-size:22px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.note{font-size:12px;line-height:1.45;color:var(--muted)}
+.hidden{display:none!important}
+footer{text-align:center;color:#98a1b2;font-size:11px;margin:20px 0 0}
+@media(min-width:600px){.app{padding:24px}.game{min-height:145px}.choice{width:108px;height:108px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>Мой игровой репетитор</h1><div class="sub">Играем, пробуем, учимся 🌱</div></div>
+ <div class="pill">Версия 0.2</div>
+</header>
+
+<main id="home">
+ <section class="panel welcome">
+  <h2>Привет! Выбирай игру 👋</h2>
+  <p>Можно играть несколько минут. Если надоело — просто вернись на главную.</p>
+ </section>
+ <div class="section-title">Выбери занятие</div>
+ <div class="games">
+  <button class="game" onclick="startGame('sort')"><span class="emoji">🔷</span><span><strong>Весёлый сортер</strong><small>Разложи фигуры по местам</small></span></button>
+  <button class="game" onclick="startGame('match')"><span class="emoji">🧩</span><span><strong>Найди пару</strong><small>Найди такую же картинку</small></span></button>
+  <button class="game" onclick="startGame('count')"><span class="emoji">🐱</span><span><strong>Считаем вместе</strong><small>Выбери нужное количество</small></span></button>
+  <button class="game" onclick="startGame('paint')"><span class="emoji">🎨</span><span><strong>Цветная мастерская</strong><small>Раскрась фигуру по образцу</small></span></button>
+ </div>
+ <div class="section-title">Наши успехи</div>
+ <section class="panel">
+  <div class="stats">
+   <div class="stat"><b id="total">0</b><span>попыток</span></div>
+   <div class="stat"><b id="correct">0</b><span>получилось</span></div>
+   <div class="stat"><b id="sessions">0</b><span>игр начато</span></div>
+  </div>
+  <p class="note" style="margin:12px 0 0">Результаты сохраняются на этом устройстве в браузере. Это игровое наблюдение, а не медицинская или диагностическая оценка.</p>
+  <button class="secondary" style="width:100%;margin-top:12px" onclick="showReport()">Посмотреть наблюдения для взрослого</button>
+ </section>
+</main>
+
+<main id="gameScreen" class="hidden">
+ <div class="topline"><button class="back" onclick="goHome()">← На главную</button><div class="pill" id="gameLabel">Игра</div></div>
+ <div class="progress"><span id="bar"></span></div>
+ <div class="prompt" id="prompt">Найди такую же фигуру</div>
+ <section class="panel">
+  <div class="playarea" id="playarea"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <div class="choices" id="choices"></div>
+  <button class="primary hidden" id="next" onclick="advanceTask()">Дальше</button>
+ </section>
+ <p class="note" style="text-align:center">Подсказка взрослому: можно спокойно показать действие пальцем. Не нужно торопить ребёнка.</p>
+</main>
+
+<main id="report" class="hidden">
+ <div class="topline"><button class="back" onclick="goHome()">← На главную</button><div class="pill">Для взрослого</div></div>
+ <section class="panel">
+  <h2 style="margin-top:0">Наблюдения</h2>
+  <div id="reportText" class="note"></div>
+  <button class="secondary" style="width:100%;margin-top:16px" onclick="exportData()">Скачать результаты (.json)</button>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="resetData()">Сбросить результаты</button>
+ </section>
+</main>
+<footer>Первая пробная версия · Лучше играть вместе со взрослым</footer>
+</div>
+<script>
+const shapes=[
+ {e:'🔴',name:'круг',color:'#f36b6b'},
+ {e:'🟦',name:'квадрат',color:'#5d8df5'},
+ {e:'🔺',name:'треугольник',color:'#f3b84b'},
+ {e:'⭐',name:'звезда',color:'#f2c94c'}
+];
+const animals=['🐱','🐶','🐰','🐻','🐸','🦊','🐼','🐵'];
+const colors=[{n:'красный',c:'#f26b6b'},{n:'синий',c:'#5b8df5'},{n:'жёлтый',c:'#f4c542'},{n:'зелёный',c:'#55b987'}];
+let game='',step=0,limit=5,current=null,answered=false,dragged=null;
+let data;
+try { data=JSON.parse(localStorage.getItem('tutorData')||'null'); } catch(e) { data=null; }
+if(!data || typeof data!=='object') data={attempts:0,correct:0,sessions:0,games:{},events:[]};
+data.attempts=Number(data.attempts)||0; data.correct=Number(data.correct)||0; data.sessions=Number(data.sessions)||0;
+data.games=data.games||{}; data.events=Array.isArray(data.events)?data.events:[];
+function save(){localStorage.setItem('tutorData',JSON.stringify(data));updateStats()}
+function updateStats(){document.getElementById('total').textContent=data.attempts;document.getElementById('correct').textContent=data.correct;document.getElementById('sessions').textContent=data.sessions}
+function show(id){const app=document.querySelector('.app');app.classList.remove('screen-in');['home','gameScreen','report'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));void app.offsetWidth;app.classList.add('screen-in')}
+function goHome(){show('home');updateStats()}
+function startGame(type){game=type;step=0;data.sessions++;save();show('gameScreen');nextTask()}
+function label(){return ({sort:'Весёлый сортер',match:'Найди пару',count:'Считаем вместе',paint:'Цветная мастерская'})[game]}
+function nextTask(){
+ if(step>=limit){finish();return}
+ answered=false;current={};document.getElementById('gameLabel').textContent=label();
+ document.getElementById('bar').style.width=(step/limit*100)+'%';
+ document.getElementById('feedback').textContent='';document.getElementById('next').classList.add('hidden');
+ document.getElementById('choices').innerHTML='';document.getElementById('playarea').innerHTML='';
+ if(game==='sort') taskSort(); if(game==='match') taskMatch();if(game==='count')taskCount();if(game==='paint')taskPaint();
+}
+function advanceTask(){if(!current.solved)return;step++;nextTask()}
+function record(ok,kind){
+ if(current.solved)return;
+ data.attempts++; if(ok)data.correct++;
+ data.games[game]=(data.games[game]||{attempts:0,correct:0});
+ data.games[game].attempts++; if(ok)data.games[game].correct++;
+ data.events.push({game,ok,kind,at:new Date().toISOString()});
+ if(data.events.length>300)data.events.shift(); save();
+ if(ok){current.solved=true;document.getElementById('feedback').textContent='Ура! Получилось! ⭐';document.getElementById('next').classList.remove('hidden');}
+ else {document.getElementById('feedback').textContent='Ничего страшного. Попробуем ещё раз 🌱';}
+}
+function taskSort(){
+ const target=shapes[Math.floor(Math.random()*shapes.length)];current.target=target;
+ document.getElementById('prompt').textContent='Найди такую же фигуру';
+ const area=document.getElementById('playarea');
+ const sample=document.createElement('div');sample.className='target';sample.textContent=target.e;area.append(sample);
+ const opts=[target];
+ while(opts.length<3){const s=shapes[Math.floor(Math.random()*shapes.length)];if(!opts.some(x=>x.e===s.e))opts.push(s);}
+ opts.sort(()=>Math.random()-.5);
+ opts.forEach(s=>{
+   const b=document.createElement('button');b.className='choice';b.textContent=s.e;
+   b.setAttribute('aria-label',s.name);
+   b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',s.e!==target.e);if(s.e===target.e)b.classList.add('correct');record(s.e===target.e,'tap');};
+   document.getElementById('choices').append(b);
+ });
+}
+function taskMatch(){
+ const target=animals[Math.floor(Math.random()*animals.length)];current.target=target;
+ document.getElementById('prompt').textContent='Найди такую же картинку';
+ const area=document.getElementById('playarea');const sample=document.createElement('div');sample.className='target';sample.textContent=target;area.append(sample);
+ const opts=[target];while(opts.length<3){let x=animals[Math.floor(Math.random()*animals.length)];if(!opts.includes(x))opts.push(x)}opts.sort(()=>Math.random()-.5);
+ opts.forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=x;b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',x!==target);if(x===target)b.classList.add('correct');record(x===target,'tap');};document.getElementById('choices').append(b)});
+}
+function taskCount(){
+ const n=1+Math.floor(Math.random()*3);current.target=n;document.getElementById('prompt').textContent='Сколько здесь предметов?';
+ const area=document.getElementById('playarea');const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:52px';for(let i=0;i<n;i++){let s=document.createElement('span');s.textContent='🐱';row.append(s)}area.append(row);
+ [1,2,3].sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=String(x);b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',x!==n);if(x===n)b.classList.add('correct');record(x===n,'tap')};document.getElementById('choices').append(b)});
+}
+function taskPaint(){
+ const c=colors[Math.floor(Math.random()*colors.length)];current.target=c;
+ document.getElementById('prompt').textContent='Выбери такой же цвет';
+ const area=document.getElementById('playarea');
+ const sample=document.createElement('div');sample.style.cssText='width:74px;height:74px;border-radius:18px;background:'+c.c+';border:3px solid #fff;box-shadow:0 0 0 1px #dce1ea';area.append(sample);
+ const hint=document.createElement('div');hint.className='note';hint.textContent='Найди цвет, который совпадает с образцом';area.append(hint);
+ colors.forEach(x=>{const b=document.createElement('button');b.className='swatch';b.style.background=x.c;b.setAttribute('aria-label',x.n);b.onclick=()=>{if(current.solved)return;b.style.outline=x===c?'3px solid #16865b':'3px solid #e08b8b';record(x===c,'tap');};document.getElementById('choices').append(b)});
+}
+function finish(){document.getElementById('bar').style.width='100%';document.getElementById('prompt').textContent='Ты молодец!';document.getElementById('playarea').innerHTML='<div style="font-size:76px">🌟🎉🌟</div>';document.getElementById('choices').innerHTML='';document.getElementById('feedback').textContent='Игра закончена. Можно отдохнуть.';document.getElementById('next').classList.add('hidden');const b=document.createElement('button');b.className='primary';b.textContent='На главную';b.onclick=goHome;document.getElementById('choices').append(b)}
+function showReport(){show('report');let lines=[];for(let [k,v] of Object.entries(data.games||{})){lines.push(`<p><b>${({sort:'Сортер',match:'Найди пару',count:'Счёт',paint:'Раскраска'})[k]||k}:</b> ${v.correct} правильных из ${v.attempts} попыток.</p>`)}document.getElementById('reportText').innerHTML=`Всего попыток: <b>${data.attempts}</b><br>Правильных ответов: <b>${data.correct}</b><br>Начато игр: <b>${data.sessions}</b>${lines.join('')||'<p>Пока нет результатов. Можно начать с любой игры.</p>'}<p>Смотрите не только на правильность, но и на интерес, усталость и необходимость подсказки. Взрослый может отмечать эти наблюдения отдельно.</p>`}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='igrovoy-repetitor-rezultaty.json';a.click();URL.revokeObjectURL(a.href)}
+function resetData(){if(confirm('Удалить все сохранённые результаты на этом устройстве?')){localStorage.removeItem('tutorData');data={attempts:0,correct:0,sessions:0,games:{},events:[]};showReport()}}
+updateStats();
+</script>
+</body></html>
