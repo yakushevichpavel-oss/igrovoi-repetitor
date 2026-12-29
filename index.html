@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#11151d">
 <title>Мой игровой репетитор</title>
 <style>
 :root{--ink:#243047;--muted:#718096;--paper:#f5f7fb;--card:#fff;--line:#e6eaf1;--accent:#536dfe;--good:#16865b;--soft:#eef1ff}
@@ -48,13 +48,20 @@ h1{font-size:23px;line-height:1.15;margin:0} .sub{color:var(--muted);font-size:1
 .hidden{display:none!important}
 footer{text-align:center;color:#98a1b2;font-size:11px;margin:20px 0 0}
 @media(min-width:600px){.app{padding:24px}.game{min-height:145px}.choice{width:108px;height:108px}}
+
+:root{color-scheme:dark;--ink:#edf2fb;--muted:#a3afc2;--paper:#10141c;--card:#1b2230;--line:#303b4e;--accent:#8b9cff;--good:#68d6a5;--soft:#303957}
+body{background:var(--paper);color:var(--ink)}.pill{background:#29334b;color:#b8c5ff}.panel{box-shadow:0 8px 26px #0005}.welcome{background:linear-gradient(135deg,#242d42,#1a2231)}
+.game,.secondary,.choice{background:#202939;color:var(--ink);border-color:#354157}.game small,.sub,.note,.welcome p{color:#aab6c9}.game:active,.choice:active,.primary:active{filter:brightness(1.15)}
+.progress{background:#30394a}.target,.dropzone{background:#202939;border-color:#53617a}.choice.correct{background:#183c34;border-color:#48bd8d}.choice.wrong{background:#492b35;border-color:#d97887}.stat{background:#242e3e}.swatch{border-color:#1b2230;box-shadow:0 0 0 2px #526078}
+.level-row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}.level-btn{border:1px solid #46536b;background:#202939;color:#dce5f5;border-radius:12px;padding:8px 11px;font-weight:700}.level-btn.active{background:#39466b;border-color:#9aaaff;color:#fff}.level-title{text-align:center;font-weight:800;margin:8px}.word-card{font-size:clamp(28px,8vw,42px);font-weight:850;letter-spacing:2px;text-align:center;padding:18px 10px}.word-image{font-size:76px;text-align:center;min-height:100px;display:grid;place-items:center}.letter-choice{font-size:29px;font-weight:850;width:56px;height:60px;border-radius:14px;border:2px solid #46536b;background:#202939;color:#fff}.book-caption{text-align:center;color:#b8c4d7;font-size:13px;margin:6px 0}.book-status{font-size:12px;color:#aab6c9;text-align:center;margin:8px}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header>
  <div><h1>Мой игровой репетитор</h1><div class="sub">Играем, пробуем, учимся 🌱</div></div>
- <div class="pill">Версия 0.2</div>
+ <div class="pill">Версия 0.3</div>
 </header>
 
 <main id="home">
@@ -68,6 +75,7 @@ footer{text-align:center;color:#98a1b2;font-size:11px;margin:20px 0 0}
   <button class="game" onclick="startGame('match')"><span class="emoji">🧩</span><span><strong>Найди пару</strong><small>Найди такую же картинку</small></span></button>
   <button class="game" onclick="startGame('count')"><span class="emoji">🐱</span><span><strong>Считаем вместе</strong><small>Выбери нужное количество</small></span></button>
   <button class="game" onclick="startGame('paint')"><span class="emoji">🎨</span><span><strong>Цветная мастерская</strong><small>Раскрась фигуру по образцу</small></span></button>
+  <button class="game" onclick="startGame('book')"><span class="emoji">🔤</span><span><strong>Букварик</strong><small>Узнаём буквы и собираем слова</small></span></button>
  </div>
  <div class="section-title">Наши успехи</div>
  <section class="panel">
@@ -84,6 +92,7 @@ footer{text-align:center;color:#98a1b2;font-size:11px;margin:20px 0 0}
 <main id="gameScreen" class="hidden">
  <div class="topline"><button class="back" onclick="goHome()">← На главную</button><div class="pill" id="gameLabel">Игра</div></div>
  <div class="progress"><span id="bar"></span></div>
+ <div id="bookTools" class="hidden"><div class="level-title">Уровень <span id="bookLevelLabel">1</span> из 8</div><div class="level-row" id="levelButtons"></div><p class="note">Сначала можно просто выбирать картинку. Буквы и сборка слов появятся постепенно. Большой архив — для знакомства, а не список обязательных навыков.</p><p class="book-status" id="dictionaryStatus">Подготавливаю словарь…</p></div>
  <div class="prompt" id="prompt">Найди такую же фигуру</div>
  <section class="panel">
   <div class="playarea" id="playarea"></div>
@@ -103,8 +112,9 @@ footer{text-align:center;color:#98a1b2;font-size:11px;margin:20px 0 0}
   <button class="secondary" style="width:100%;margin-top:8px" onclick="resetData()">Сбросить результаты</button>
  </section>
 </main>
-<footer>Первая пробная версия · Лучше играть вместе со взрослым</footer>
+<footer>Версия 0.3 · Лучше играть вместе со взрослым</footer>
 </div>
+<script src="dictionary.js"></script>
 <script>
 const shapes=[
  {e:'🔴',name:'круг',color:'#f36b6b'},
@@ -124,15 +134,15 @@ function save(){localStorage.setItem('tutorData',JSON.stringify(data));updateSta
 function updateStats(){document.getElementById('total').textContent=data.attempts;document.getElementById('correct').textContent=data.correct;document.getElementById('sessions').textContent=data.sessions}
 function show(id){const app=document.querySelector('.app');app.classList.remove('screen-in');['home','gameScreen','report'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));void app.offsetWidth;app.classList.add('screen-in')}
 function goHome(){show('home');updateStats()}
-function startGame(type){game=type;step=0;data.sessions++;save();show('gameScreen');nextTask()}
-function label(){return ({sort:'Весёлый сортер',match:'Найди пару',count:'Считаем вместе',paint:'Цветная мастерская'})[game]}
+function startGame(type){game=type;step=0;data.sessions++;save();show('gameScreen');document.getElementById('bookTools').classList.toggle('hidden',type!=='book');if(type==='book')buildLevels();nextTask()}
+function label(){return ({sort:'Весёлый сортер',match:'Найди пару',count:'Считаем вместе',paint:'Цветная мастерская',book:'Букварик'})[game]}
 function nextTask(){
  if(step>=limit){finish();return}
  answered=false;current={};document.getElementById('gameLabel').textContent=label();
  document.getElementById('bar').style.width=(step/limit*100)+'%';
  document.getElementById('feedback').textContent='';document.getElementById('next').classList.add('hidden');
  document.getElementById('choices').innerHTML='';document.getElementById('playarea').innerHTML='';
- if(game==='sort') taskSort(); if(game==='match') taskMatch();if(game==='count')taskCount();if(game==='paint')taskPaint();
+ if(game==='sort') taskSort(); if(game==='match') taskMatch();if(game==='count')taskCount();if(game==='paint')taskPaint();if(game==='book')taskBook();
 }
 function advanceTask(){if(!current.solved)return;step++;nextTask()}
 function record(ok,kind){
@@ -180,8 +190,24 @@ function taskPaint(){
  const hint=document.createElement('div');hint.className='note';hint.textContent='Найди цвет, который совпадает с образцом';area.append(hint);
  colors.forEach(x=>{const b=document.createElement('button');b.className='swatch';b.style.background=x.c;b.setAttribute('aria-label',x.n);b.onclick=()=>{if(current.solved)return;b.style.outline=x===c?'3px solid #16865b':'3px solid #e08b8b';record(x===c,'tap');};document.getElementById('choices').append(b)});
 }
+
+// Букварик: словарь загружается один раз и сохраняется на устройстве.
+const BOOK_SOURCE='https://raw.githubusercontent.com/AlekseiViunik/frequently-used-russian-words/master/russian.txt';
+const bookSeed=[
+['мама','👩','Семья'],['папа','👨','Семья'],['дом','🏠','Дом'],['кот','🐱','Животные'],['собака','🐶','Животные'],['мяч','⚽','Игрушки'],['нос','👃','Тело'],['рот','👄','Тело'],['глаз','👁️','Тело'],['ухо','👂','Тело'],['рука','✋','Тело'],['нога','🦵','Тело'],['сыр','🧀','Еда'],['сок','🧃','Еда'],['суп','🍲','Еда'],['лук','🧅','Еда'],['мак','🌺','Растения'],['лес','🌲','Природа'],['снег','❄️','Природа'],['дождь','🌧️','Природа'],['солнце','☀️','Природа'],['луна','🌙','Природа'],['вода','💧','Природа'],['рыба','🐟','Животные'],['жук','🐞','Животные'],['заяц','🐰','Животные'],['лиса','🦊','Животные'],['медведь','🐻','Животные'],['волк','🐺','Животные'],['утка','🦆','Животные'],['гусь','🪿','Животные'],['ёж','🦔','Животные'],['лев','🦁','Животные'],['тигр','🐯','Животные'],['кит','🐳','Животные'],['слон','🐘','Животные'],['банан','🍌','Еда'],['арбуз','🍉','Еда'],['дыня','🍈','Еда'],['груша','🍐','Еда'],['яблоко','🍎','Еда'],['лимон','🍋','Еда'],['хлеб','🍞','Еда'],['каша','🥣','Еда'],['торт','🎂','Еда'],['суп','🍜','Еда'],['чай','🍵','Еда'],['молоко','🥛','Еда'],['яйцо','🥚','Еда'],['сыр','🧀','Еда'],['стол','🪑','Дом'],['стул','🪑','Дом'],['окно','🪟','Дом'],['дверь','🚪','Дом'],['кран','🚰','Дом'],['чашка','☕','Дом'],['ложка','🥄','Дом'],['вилка','🍴','Дом'],['книга','📕','Предметы'],['мыло','🧼','Предметы'],['щётка','🪥','Предметы'],['мячик','🏀','Игрушки'],['кукла','🪆','Игрушки'],['кубик','🧊','Игрушки'],['машина','🚗','Транспорт'],['автобус','🚌','Транспорт'],['поезд','🚆','Транспорт'],['самолёт','✈️','Транспорт'],['лодка','🛶','Транспорт'],['велосипед','🚲','Транспорт'],['шапка','🧢','Одежда'],['шуба','🧥','Одежда'],['сапог','👢','Одежда'],['носки','🧦','Одежда'],['платье','👗','Одежда'],['штаны','👖','Одежда'],['рукав','🧤','Одежда'],['цветок','🌷','Растения'],['трава','🌱','Растения'],['дерево','🌳','Растения'],['лист','🍃','Растения'],['гриб','🍄','Растения'],['роза','🌹','Растения'],['рука','✋','Тело'],['палец','☝️','Тело'],['волосы','💇','Тело'],['зуб','🦷','Тело'],['сердце','❤️','Тело'],['птица','🐦','Животные'],['кошка','🐈','Животные'],['лошадь','🐴','Животные'],['корова','🐄','Животные'],['свинья','🐷','Животные'],['курица','🐔','Животные'],['петух','🐓','Животные'],['белка','🐿️','Животные'],['лягушка','🐸','Животные'],['бабочка','🦋','Животные'],['пчела','🐝','Животные'],['муравей','🐜','Животные'],['комар','🦟','Животные'],['паук','🕷️','Животные'],['змея','🐍','Животные'],['черепаха','🐢','Животные'],['крокодил','🐊','Животные'],['обезьяна','🐒','Животные'],['жираф','🦒','Животные'],['зебра','🦓','Животные'],['пингвин','🐧','Животные'],['попугай','🦜','Животные'],['ворона','🐦‍⬛','Животные'],['воробей','🐦','Животные'],['орёл','🦅','Животные'],['рак','🦀','Животные'],['краб','🦀','Животные'],['креветка','🦐','Животные'],['осьминог','🐙','Животные'],['дельфин','🐬','Животные'],['акула','🦈','Животные'],['море','🌊','Природа'],['река','🏞️','Природа'],['гора','⛰️','Природа'],['камень','🪨','Природа'],['песок','🏖️','Природа'],['ветер','💨','Природа'],['облако','☁️','Природа'],['радуга','🌈','Природа'],['звезда','⭐','Природа'],['огонь','🔥','Природа'],['зима','⛄','Время'],['лето','🌞','Время'],['весна','🌸','Время'],['осень','🍂','Время'],['утро','🌅','Время'],['ночь','🌃','Время'],['день','🌞','Время'],['друг','🧒','Люди'],['мальчик','👦','Люди'],['девочка','👧','Люди'],['бабушка','👵','Люди'],['дедушка','👴','Люди'],['врач','🧑‍⚕️','Люди'],['повар','🧑‍🍳','Люди'],['папа','👨','Люди'],['мама','👩','Люди'],['смеяться','😄','Действия'],['спать','😴','Действия'],['есть','🍽️','Действия'],['пить','🥤','Действия'],['идти','🚶','Действия'],['бежать','🏃','Действия'],['прыгать','🤸','Действия'],['сидеть','🪑','Действия'],['стоять','🧍','Действия'],['мыть','🧽','Действия'],['читать','📖','Действия'],['рисовать','🖍️','Действия'],['петь','🎤','Действия'],['танцевать','💃','Действия'],['играть','🧸','Действия'],['нести','📦','Действия'],['дать','🤲','Действия'],['брать','🤲','Действия'],['открыть','🚪','Действия'],['закрыть','🔒','Действия'],['большой','🐘','Признаки'],['маленький','🐭','Признаки'],['красный','🔴','Цвета'],['синий','🔵','Цвета'],['жёлтый','🟡','Цвета'],['зелёный','🟢','Цвета'],['белый','⚪','Цвета'],['чёрный','⚫','Цвета'],['круг','🔵','Формы'],['квадрат','🟦','Формы'],['звезда','⭐','Формы'],['сердце','❤️','Формы']
+].map(x=>({word:x[0],emoji:x[1],topic:x[2]}));
+let bookWords=bookSeed.slice(),bookLevel=1,bookLoaded=false;
+const levelNames=['Короткие слова','Слова из 3–4 букв','Слова из 5 букв','Слова из 6 букв','Слова из 7 букв','Длинные слова','Сложные слова','Большой словарь'];
+function wordLevel(w){let n=[...w].length;if(n<=3)return 1;if(n<=4)return 2;if(n===5)return 3;if(n===6)return 4;if(n===7)return 5;if(n<=9)return 6;if(n<=11)return 7;return 8}
+function buildLevels(){const box=document.getElementById('levelButtons');box.innerHTML='';for(let i=1;i<=8;i++){let b=document.createElement('button');b.className='level-btn'+(i===bookLevel?' active':'');b.textContent=i;b.onclick=()=>{bookLevel=i;buildLevels();step=0;nextTask()};box.append(b)}document.getElementById('bookLevelLabel').textContent=bookLevel}
+function cleanWordList(raw){let seen=new Set(),out=[];raw.split(/\r?\n/).forEach(line=>{let w=line.trim().toLocaleLowerCase('ru').replace(/ё/g,'ё');if(!/^[а-яё]{2,18}$/u.test(w)||seen.has(w))return;seen.add(w);out.push({word:w,emoji:'📚',topic:guessTopic(w)})});return out}
+function guessTopic(w){const groups={Семья:'мама папа бабушка дедушка брат сестра сын дочь семья',Животные:'кот кошка собака щенок медведь лиса волк заяц кролик лошадь корова свинья коза овца овца бык лев тигр слон жираф зебра рыба птица утка гусь курица петух',Еда:'яблоко груша банан апельсин лимон арбуз дыня хлеб молоко сыр каша суп мясо рыба яйцо морковь картошка капуста огурец помидор',Дом:'дом квартира комната кухня ванна дверь окно стол стул кровать диван шкаф полка',Транспорт:'машина автобус поезд самолёт корабль лодка велосипед мотоцикл',Одежда:'шапка куртка пальто платье брюки штаны носки обувь сапог ботинок',Растения:'дерево цветок трава лист гриб роза ромашка берёза сосна ель',Природа:'солнце луна звезда небо облако дождь снег ветер море река лес гора камень земля'};for(let [k,v] of Object.entries(groups))if(v.split(' ').includes(w))return k;return 'Мир вокруг'}
+async function loadBookDictionary(){if(bookLoaded)return;bookLoaded=true;try{if(Array.isArray(window.REPETITOR_WORDS)&&window.REPETITOR_WORDS.length>=2000){bookWords=window.REPETITOR_WORDS.map(x=>({...x,topic:guessTopic(x.word)}));return}let cached=localStorage.getItem('bookDictionaryV1');if(cached){let arr=JSON.parse(cached);if(Array.isArray(arr)&&arr.length>=2000){bookWords=arr;return}}let res=await fetch(BOOK_SOURCE,{cache:'force-cache'});if(!res.ok)throw Error('Словарь пока недоступен');let arr=cleanWordList(await res.text());if(arr.length>=2000){bookWords=arr;localStorage.setItem('bookDictionaryV1',JSON.stringify(arr))}}catch(e){bookWords=bookSeed}}
+async function taskBook(){await loadBookDictionary();document.getElementById('bookTools').classList.remove('hidden');document.getElementById('bookLevelLabel').textContent=bookLevel;const ds=document.getElementById('dictionaryStatus');if(ds)ds.textContent='Слов в архиве: '+bookWords.length+' · Русский язык';const pool=bookLevel<=2?bookSeed.filter(x=>wordLevel(x.word)===bookLevel):bookWords.filter(x=>wordLevel(x.word)===bookLevel);const list=pool.length?pool:bookWords;const target=list[Math.floor(Math.random()*list.length)];current.word=target.word;current.bookStage=bookLevel;document.getElementById('prompt').textContent=bookLevel===1?'Найди такое же слово':bookLevel<=3?'Посмотри на слово и собери его': 'Собери слово по буквам';const area=document.getElementById('playarea');const img=document.createElement('div');img.className='word-image';img.textContent=target.emoji||'📚';area.append(img);const caption=document.createElement('div');caption.className='book-caption';caption.textContent=target.topic;area.append(caption);const sample=document.createElement('div');sample.className='word-card';sample.textContent=target.word.toLocaleUpperCase('ru');area.append(sample);const chars=[...target.word];let opts;if(bookLevel===1||bookLevel===2){opts=[target.word,...bookWords.filter(x=>x.word!==target.word&&wordLevel(x.word)===bookLevel).sort(()=>Math.random()-.5).slice(0,2).map(x=>x.word)];opts.sort(()=>Math.random()-.5);opts.forEach(w=>{let b=document.createElement('button');b.className='choice';b.style.cssText='width:auto;min-width:88px;padding:8px 13px;font-size:22px;font-weight:800';b.textContent=w.toLocaleUpperCase('ru');b.onclick=()=>record(w===target.word,'word-choice');document.getElementById('choices').append(b)});return}
+let built=[];const answer=document.createElement('div');answer.className='word-card';answer.style.minHeight='66px';answer.textContent='＿ '.repeat(chars.length);area.append(answer);let poolLetters=chars.slice();const alphabet='абвгдеёжзийклмнопрстуфхцчшщыьъэюя';while(poolLetters.length<Math.min(chars.length+3,12))poolLetters.push(alphabet[Math.floor(Math.random()*alphabet.length)]);poolLetters.sort(()=>Math.random()-.5);poolLetters.forEach(ch=>{let b=document.createElement('button');b.className='letter-choice';b.textContent=ch.toLocaleUpperCase('ru');b.onclick=()=>{if(current.solved||b.disabled)return;built.push(ch);b.disabled=true;answer.textContent=built.map(x=>x.toLocaleUpperCase('ru')).join(' ');if(built.length===chars.length){record(built.join('')===target.word,'build-word');if(built.join('')!==target.word){built=[];answer.textContent='＿ '.repeat(chars.length);document.querySelectorAll('.letter-choice').forEach(x=>x.disabled=false)}}};document.getElementById('choices').append(b)});const hint=document.createElement('div');hint.className='book-status';hint.textContent='Нажимай на буквы по порядку. Можно вернуться к выбору картинки.';area.append(hint)}
+
 function finish(){document.getElementById('bar').style.width='100%';document.getElementById('prompt').textContent='Ты молодец!';document.getElementById('playarea').innerHTML='<div style="font-size:76px">🌟🎉🌟</div>';document.getElementById('choices').innerHTML='';document.getElementById('feedback').textContent='Игра закончена. Можно отдохнуть.';document.getElementById('next').classList.add('hidden');const b=document.createElement('button');b.className='primary';b.textContent='На главную';b.onclick=goHome;document.getElementById('choices').append(b)}
-function showReport(){show('report');let lines=[];for(let [k,v] of Object.entries(data.games||{})){lines.push(`<p><b>${({sort:'Сортер',match:'Найди пару',count:'Счёт',paint:'Раскраска'})[k]||k}:</b> ${v.correct} правильных из ${v.attempts} попыток.</p>`)}document.getElementById('reportText').innerHTML=`Всего попыток: <b>${data.attempts}</b><br>Правильных ответов: <b>${data.correct}</b><br>Начато игр: <b>${data.sessions}</b>${lines.join('')||'<p>Пока нет результатов. Можно начать с любой игры.</p>'}<p>Смотрите не только на правильность, но и на интерес, усталость и необходимость подсказки. Взрослый может отмечать эти наблюдения отдельно.</p>`}
+function showReport(){show('report');let lines=[];for(let [k,v] of Object.entries(data.games||{})){lines.push(`<p><b>${({sort:'Сортер',match:'Найди пару',count:'Счёт',paint:'Раскраска',book:'Букварик'})[k]||k}:</b> ${v.correct} правильных из ${v.attempts} попыток.</p>`)}document.getElementById('reportText').innerHTML=`Всего попыток: <b>${data.attempts}</b><br>Правильных ответов: <b>${data.correct}</b><br>Начато игр: <b>${data.sessions}</b>${lines.join('')||'<p>Пока нет результатов. Можно начать с любой игры.</p>'}<p>Смотрите не только на правильность, но и на интерес, усталость и необходимость подсказки. Взрослый может отмечать эти наблюдения отдельно.</p>`}
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='igrovoy-repetitor-rezultaty.json';a.click();URL.revokeObjectURL(a.href)}
 function resetData(){if(confirm('Удалить все сохранённые результаты на этом устройстве?')){localStorage.removeItem('tutorData');data={attempts:0,correct:0,sessions:0,games:{},events:[]};showReport()}}
 updateStats();
