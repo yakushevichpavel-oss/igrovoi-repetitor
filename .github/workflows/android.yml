@@ -32,10 +32,32 @@ jobs:
         run: |
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/ru/repetitor/game
-
           test -f index.html || (echo "index.html not found" && exit 1)
           cp index.html app/src/main/assets/index.html
-
+          curl -L --fail --silent --show-error \
+            https://raw.githubusercontent.com/AlekseiViunik/frequently-used-russian-words/master/russian.txt \
+            -o /tmp/russian_words.txt
+          python3 - <<'PYDICT'
+          import json, re
+          from pathlib import Path
+          words=[]
+          seen=set()
+          for line in Path('/tmp/russian_words.txt').read_text(encoding='utf-8-sig').splitlines():
+              word=line.strip().lower()
+              if not re.fullmatch(r'[а-яё]{2,18}', word):
+                  continue
+              if word in seen:
+                  continue
+              seen.add(word)
+              words.append({'word': word, 'emoji': '📚', 'topic': 'Мир вокруг'})
+          if len(words) < 2000:
+              raise SystemExit(f'Словарь содержит только {len(words)} уникальных русских слов; нужно не менее 2000')
+          Path('app/src/main/assets/dictionary.js').write_text(
+              'window.REPETITOR_WORDS=' + json.dumps(words, ensure_ascii=False) + ';',
+              encoding='utf-8'
+          )
+          print(f'Подготовлено слов: {len(words)}')
+          PYDICT
           cat > settings.gradle <<'EOF'
           pluginManagement {
               repositories {
@@ -54,41 +76,36 @@ jobs:
           rootProject.name = "IgrovoiRepetitor"
           include ':app'
           EOF
-
           cat > build.gradle <<'EOF'
           plugins {
               id 'com.android.application' version '8.5.2' apply false
           }
           EOF
-
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
           }
-
           android {
               namespace 'ru.repetitor.game'
               compileSdk 35
-
               defaultConfig {
                   applicationId 'ru.repetitor.game'
                   minSdk 23
                   targetSdk 28
-                  versionCode 1
-                  versionName '0.2'
+                  versionCode 2
+                  versionName '0.3'
               }
-
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
           EOF
-
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
               <application
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:theme="@android:style/Theme.Material.NoActionBar"
                   android:label="Игровой репетитор"
                   android:usesCleartextTraffic="false">
                   <activity
@@ -102,21 +119,16 @@ jobs:
               </application>
           </manifest>
           EOF
-
           cat > app/src/main/java/ru/repetitor/game/MainActivity.java <<'EOF'
           package ru.repetitor.game;
-
           import android.app.Activity;
           import android.os.Bundle;
           import android.webkit.WebView;
           import android.webkit.WebSettings;
           import android.webkit.WebViewClient;
-
           public class MainActivity extends Activity {
               private WebView webView;
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
+              @Override protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   webView = new WebView(this);
                   WebSettings settings = webView.getSettings();
@@ -126,14 +138,9 @@ jobs:
                   setContentView(webView);
                   webView.loadUrl("file:///android_asset/index.html");
               }
-
-              @Override
-              public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
+              @Override public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
               }
           }
           EOF
