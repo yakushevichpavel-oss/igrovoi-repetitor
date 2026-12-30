@@ -86,13 +86,46 @@ header{flex:0 0 auto;margin:2px 0 8px}
 @media(max-height:650px){header{margin-bottom:4px}header h1{font-size:18px}.sub{display:none}.panel{padding:10px}.prompt{margin:2px 0 5px}.choices{margin:4px 0}.item{font-size:45px}.paint-shape{width:125px;height:125px}}
 @media(max-width:380px){.app{padding:6px 8px}.game{min-height:100px;padding:10px 8px}.game .emoji{font-size:27px}.game strong{font-size:13px}}
 @media(max-height:500px) and (min-width:500px){.app{padding:5px 12px}header{margin:0 0 5px}header h1{font-size:17px}.sub{display:none}#home .welcome{padding:8px 12px;margin-bottom:5px}#home .welcome h2{font-size:15px;margin-bottom:2px}#home .welcome p{font-size:11px}.section-title{font-size:13px;margin:5px 2px}.games{grid-template-columns:repeat(3,1fr);gap:6px}.game{min-height:66px;padding:6px 9px;border-radius:12px}.game .emoji{font-size:22px}.game strong{font-size:12px;margin-top:2px}.game small{font-size:10px}#coachPanel{padding:7px 10px;margin:6px 0}#coachPanel .note{font-size:10px;margin-top:3px!important}#home .stats .stat{padding:5px 4px}#home .stat b{font-size:16px}#home .stat span{font-size:9px}#home .panel:not(.welcome){padding:7px 10px;margin:4px 0}#home .panel p.note{font-size:9px;margin:4px 0 0!important}#home .secondary{padding:6px;margin-top:4px!important;font-size:10px}}
+
+/* v0.6: compact home screen; helper opens as its own screen */
+#home{display:flex;flex:1 1 auto;flex-direction:column;gap:0;overflow:hidden;min-height:0}
+#home .welcome{padding:10px 13px;margin:0 0 6px;border-radius:16px}
+#home .welcome h2{font-size:clamp(15px,4vw,19px);margin:0 0 3px}
+#home .welcome p{font-size:12px;line-height:1.3}
+#home .section-title{font-size:14px;margin:5px 2px 6px}
+#home .games{flex:0 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#home .game{min-height:clamp(76px,10.5vh,94px);padding:8px 10px;border-radius:15px}
+#home .game .emoji{font-size:26px;line-height:1}
+#home .game strong{font-size:13px;margin-top:3px}
+#home .game small{font-size:10px;line-height:1.15}
+#home .coach-button{width:100%;text-align:left;display:flex;flex-direction:column;gap:4px;padding:9px 12px;margin:7px 0 2px;cursor:pointer}
+#home .coach-button b{font-size:14px}
+#home .coach-button .note{font-size:10px;line-height:1.2}
+#home .coach-open{font-size:11px;color:#aebeff;font-weight:700}
+#home .section-title.success-title{margin-top:4px}
+#home .stats-panel{padding:8px 10px;margin:0}
+#home .stats{gap:5px}
+#home .stat{padding:5px 3px}
+#home .stat b{font-size:17px}
+#home .stat span{font-size:9px}
+#home .stats-panel p.note{display:none}
+#home .stats-panel .secondary{margin-top:6px!important;padding:7px 8px;font-size:11px}
+#home .section-title.success-title{display:none}
+#home .stats-panel{margin-top:6px}
+#home .stats-panel:before{content:'Наши успехи';display:block;font-size:12px;font-weight:700;margin-bottom:4px}
+#coachScreen,#report{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#gameScreen .primary#nextButton{margin-top:4px;padding:10px 14px;flex:0 0 auto}
+#gameScreen .primary#nextButton.hidden{display:none!important}
+footer{flex:0 0 auto;margin:5px 0 0;font-size:9px}
+@media(max-height:700px){#home .game{min-height:68px;padding:6px 8px}#home .game .emoji{font-size:22px}#home .welcome{padding:7px 10px}#home .coach-button{padding:6px 9px;margin:4px 0}#home .stats-panel{padding:5px 8px}header{margin-bottom:5px}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header>
  <div><h1>Мой игровой репетитор</h1><div class="sub">Играем, пробуем, учимся 🌱</div></div>
- <div class="pill">Версия 0.5</div>
+ <div style="display:flex;align-items:center;gap:6px"><button class="secondary voice-toggle" id="homeVoiceToggle" onclick="testVoice()" aria-label="Проверить озвучку">🔊</button><div class="pill">Версия 0.6</div></div>
 </header>
 
 <main id="home">
@@ -108,9 +141,9 @@ header{flex:0 0 auto;margin:2px 0 8px}
   <button class="game" onclick="startGame('paint')"><span class="emoji">🎨</span><span><strong>Цветная мастерская</strong><small>Раскрась фигуру по образцу</small></span></button>
   <button class="game" onclick="startGame('book')"><span class="emoji">🔤</span><span><strong>Букварик</strong><small>Узнаём буквы и собираем слова</small></span></button>
  </div>
- <section class="panel" id="coachPanel"><b>🧠 Помощник обучения</b><p class="note" id="coachAdvice" style="margin:8px 0 0">Я подбираю сложность по результатам игр. Базовые рекомендации работают без интернета.</p><div class="note" id="connectionStatus" style="margin-top:7px">● Автономный режим · результаты сохраняются на устройстве</div></section>
- <div class="section-title">Наши успехи</div>
- <section class="panel">
+ <button class="panel coach-button" id="coachPanel" onclick="showCoach()"><b>🧠 Помощник обучения</b><span class="note" id="coachAdvice">Я подбираю сложность по результатам игр.</span><span class="coach-open">Открыть рекомендации →</span></button>
+ <div class="section-title success-title">Наши успехи</div>
+ <section class="panel stats-panel">
   <div class="stats">
    <div class="stat"><b id="total">0</b><span>попыток</span></div>
    <div class="stat"><b id="correct">0</b><span>получилось</span></div>
@@ -131,9 +164,12 @@ header{flex:0 0 auto;margin:2px 0 8px}
   <div class="feedback" id="feedback" aria-live="polite"></div>
   <div class="choices" id="choices"></div>
   <div class="auto-hint" id="autoHint">Выбери ответ</div>
+  <button class="primary hidden" id="nextButton" onclick="advanceTask()">Дальше →</button>
  </section>
  
 </main>
+
+<main id="coachScreen" class="hidden"><div class="topline"><button class="back" onclick="goHome()">← На главную</button><div class="pill">Помощник</div></div><section class="panel"><h2 style="margin-top:0">Помощник обучения 🧠</h2><p id="coachDetail" class="note"></p><p class="note">Уровень меняется автоматически по последним ответам отдельно в каждой игре. При успешном выполнении задания сложность постепенно растёт; при затруднениях снижается. Взрослый может остановить игру в любой момент.</p><p class="note">Это локальная адаптация по игровым ответам, а не медицинская оценка и пока не облачный ИИ.</p><button class="primary" onclick="goHome()">Вернуться к играм</button></section></main>
 
 <main id="report" class="hidden">
  <div class="topline"><button class="back" onclick="goHome()">← На главную</button><div class="pill">Для взрослого</div></div>
@@ -144,7 +180,7 @@ header{flex:0 0 auto;margin:2px 0 8px}
   <button class="secondary" style="width:100%;margin-top:8px" onclick="resetData()">Сбросить результаты</button>
  </section>
 </main>
-<footer>Версия 0.5 · Лучше играть вместе со взрослым</footer>
+<footer>Версия 0.6 · Лучше играть вместе со взрослым</footer>
 </div>
 <script src="dictionary.js"></script>
 <script>
@@ -156,7 +192,7 @@ const shapes=[
 ];
 const animals=['🐱','🐶','🐰','🐻','🐸','🦊','🐼','🐵'];
 const colors=[{n:'красный',c:'#f26b6b'},{n:'синий',c:'#5b8df5'},{n:'жёлтый',c:'#f4c542'},{n:'зелёный',c:'#55b987'}];
-let game='',step=0,limit=5,current=null,answered=false,dragged=null;
+let game='',step=0,limit=5,current=null,answered=false,dragged=null,advanceTimer=null;
 let data;
 try { data=JSON.parse(localStorage.getItem('tutorData')||'null'); } catch(e) { data=null; }
 if(!data || typeof data!=='object') data={attempts:0,correct:0,sessions:0,games:{},events:[]};
@@ -165,25 +201,28 @@ data.games=data.games||{}; data.events=Array.isArray(data.events)?data.events:[]
 data.difficulty=data.difficulty||{sort:1,match:1,count:1,paint:1,book:1};
 ['sort','match','count','paint','book'].forEach(k=>{data.difficulty[k]=Math.max(1,Math.min(10,Number(data.difficulty[k])||1))});
 let voiceEnabled=localStorage.getItem('tutorVoice')!=='off';
-function speak(text,rate=0.88){if(!voiceEnabled||!text)return;try{if(!('speechSynthesis' in window)){const f=document.getElementById('feedback');if(f)f.textContent='На устройстве не обнаружена системная озвучка. Проверьте движок синтеза речи Android.';return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='ru-RU';u.rate=rate;u.pitch=1.05;const voices=window.speechSynthesis.getVoices();const ru=voices.find(v=>/^ru(-|_)/i.test(v.lang));if(ru)u.voice=ru;window.speechSynthesis.speak(u)}catch(e){}}
-function toggleVoice(){voiceEnabled=!voiceEnabled;localStorage.setItem('tutorVoice',voiceEnabled?'on':'off');const b=document.getElementById('voiceToggle');if(b)b.textContent=voiceEnabled?'🔊':'🔇';if(voiceEnabled)speak('Озвучка включена');else if('speechSynthesis' in window)window.speechSynthesis.cancel()}
+function speak(text,rate=0.88){if(!voiceEnabled||!text)return;try{if(window.AndroidTTS&&typeof window.AndroidTTS.speak==='function'){window.AndroidTTS.speak(String(text));return;}if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){const f=document.getElementById('feedback');if(f)f.textContent='Озвучка недоступна в этой сборке Android. Нужен системный голосовой движок.';return;}const synth=window.speechSynthesis;synth.cancel();const u=new SpeechSynthesisUtterance(String(text));u.lang='ru-RU';u.rate=rate;u.pitch=1.02;const voices=synth.getVoices()||[];const ru=voices.find(v=>/^ru([_-]|$)/i.test(v.lang));if(ru)u.voice=ru;u.onerror=()=>{const f=document.getElementById('feedback');if(f)f.textContent='Не удалось запустить голос. Проверьте русский голосовой пакет Android.'};setTimeout(()=>{try{synth.resume();synth.speak(u)}catch(e){}},120)}catch(e){const f=document.getElementById('feedback');if(f)f.textContent='Ошибка запуска озвучки.';}}
+function testVoice(){voiceEnabled=true;localStorage.setItem('tutorVoice','on');['voiceToggle','homeVoiceToggle'].forEach(id=>{const b=document.getElementById(id);if(b)b.textContent='🔊'});speak('Проверка звука. Привет! Давай играть.');}
+function toggleVoice(){voiceEnabled=!voiceEnabled;localStorage.setItem('tutorVoice',voiceEnabled?'on':'off');['voiceToggle','homeVoiceToggle'].forEach(id=>{const b=document.getElementById(id);if(b)b.textContent=voiceEnabled?'🔊':'🔇'});if(voiceEnabled)speak('Проверка звука. Озвучка включена');else if('speechSynthesis' in window)window.speechSynthesis.cancel()}
 if('speechSynthesis' in window){window.speechSynthesis.onvoiceschanged=()=>{};}
 function save(){localStorage.setItem('tutorData',JSON.stringify(data));updateStats()}
 function updateStats(){document.getElementById('total').textContent=data.attempts;document.getElementById('correct').textContent=data.correct;document.getElementById('sessions').textContent=data.sessions;updateCoach()}
 function updateCoach(){const el=document.getElementById('coachAdvice');if(!el)return;const keys=['sort','match','count','paint','book'];const names={sort:'фигуры',match:'картинки',count:'счёт',paint:'цвета',book:'буквы и слова'};let best=null;for(const k of keys){const a=data.events.filter(e=>e.game===k).slice(-8);if(a.length>=3){const rate=a.filter(e=>e.ok).length/a.length;if(!best||a.length>best.n)best={k,n:a.length,rate}}}if(!best){el.textContent='Пока мало данных. Начните с коротких игр. Я буду постепенно подбирать количество вариантов и сложность.';return}if(best.rate>=.8)el.textContent='В последних заданиях хорошо получается: '+names[best.k]+'. Сложность может постепенно повышаться.';else if(best.rate<=.4)el.textContent='Сейчас лучше упростить задания по теме «'+names[best.k]+'» и чаще показывать образец. Ошибки — нормальная часть игры.';else el.textContent='Продолжаем практику: '+names[best.k]+'. Сохраняем текущую сложность и смотрим на следующие попытки.'}
-function show(id){const app=document.querySelector('.app');app.classList.remove('screen-in');['home','gameScreen','report'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));void app.offsetWidth;app.classList.add('screen-in')}
-function goHome(){current=null;show('home');updateStats()}
+function show(id){const app=document.querySelector('.app');app.classList.remove('screen-in');['home','gameScreen','report','coachScreen'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));void app.offsetWidth;app.classList.add('screen-in')}
+function showCoach(){const el=document.getElementById('coachDetail');el.textContent=document.getElementById('coachAdvice').textContent;show('coachScreen')}
+function goHome(){clearTimeout(advanceTimer);current=null;show('home');updateStats()}
 function startGame(type){game=type;step=0;data.sessions++;save();show('gameScreen');document.getElementById('bookTools').classList.toggle('hidden',type!=='book');if(type==='book')buildLevels();const vt=document.getElementById('voiceToggle');if(vt)vt.textContent=voiceEnabled?'🔊':'🔇';nextTask();speak('Начинаем игру. '+label())}
 function label(){return ({sort:'Весёлый сортер',match:'Найди пару',count:'Считаем вместе',paint:'Цветная мастерская',book:'Букварик'})[game]}
 function nextTask(){
+ clearTimeout(advanceTimer);const nb=document.getElementById('nextButton');if(nb)nb.classList.add('hidden');
  if(step>=limit){finish();return}
- answered=false;current={};document.getElementById('gameLabel').textContent=label();
+ answered=false;current={};document.getElementById('gameLabel').textContent=label()+' · '+data.difficulty[game]+'/10';
  document.getElementById('bar').style.width=(step/limit*100)+'%';
  document.getElementById('feedback').textContent='';document.getElementById('autoHint').textContent='Выбери ответ';
  document.getElementById('choices').innerHTML='';document.getElementById('playarea').innerHTML='';
  if(game==='sort') taskSort(); if(game==='match') taskMatch();if(game==='count')taskCount();if(game==='paint')taskPaint();if(game==='book')taskBook();
 }
-function advanceTask(){if(!current.solved)return;step++;nextTask()}
+function advanceTask(){if(!current||!current.solved)return;clearTimeout(advanceTimer);const nb=document.getElementById('nextButton');if(nb)nb.classList.add('hidden');step++;nextTask()}
 function record(ok,kind){
  if(current.solved)return;
  data.attempts++; if(ok)data.correct++;
@@ -193,7 +232,7 @@ function record(ok,kind){
  if(data.events.length>300)data.events.shift();
  const recent=data.events.filter(e=>e.game===game).slice(-5);if(recent.length===5&&(data.games[game].attempts%5===0)){const rate=recent.filter(e=>e.ok).length/5;if(rate>=.8)data.difficulty[game]=Math.min(10,data.difficulty[game]+1);else if(rate<=.4)data.difficulty[game]=Math.max(1,data.difficulty[game]-1);}
  save();
- if(ok){current.solved=true;document.getElementById('feedback').textContent='Ура! Получилось! ⭐';document.getElementById('autoHint').textContent='Следующее задание…';speak(['Ура! Молодец!','Правильно! Отлично!','Получилось! Здорово!'][Math.floor(Math.random()*3)]);setTimeout(()=>{if(current&&current.solved){step++;nextTask()}},850);}
+ if(ok){current.solved=true;document.getElementById('feedback').textContent='Ура! Получилось! ⭐';document.getElementById('autoHint').textContent='Следующее задание появится автоматически через 3 секунды';const nb=document.getElementById('nextButton');if(nb)nb.classList.remove('hidden');speak(['Ура! Молодец!','Правильно! Отлично!','Получилось! Здорово!'][Math.floor(Math.random()*3)]);const solvedTask=current;advanceTimer=setTimeout(()=>{if(current===solvedTask&&current.solved)advanceTask()},3000);}
  else {document.getElementById('feedback').textContent='Ничего страшного. Попробуем ещё раз 🌱';speak('Попробуй ещё раз');}
 }
 function taskSort(){
