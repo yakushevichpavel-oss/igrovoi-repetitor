@@ -61,7 +61,7 @@ body{background:var(--paper);color:var(--ink)}.pill{background:#29334b;color:#b8
 <div class="app">
 <header>
  <div><h1>Мой игровой репетитор</h1><div class="sub">Играем, пробуем, учимся 🌱</div></div>
- <div class="pill">Версия 0.3</div>
+ <div class="pill">Версия 0.4</div>
 </header>
 
 <main id="home">
@@ -77,6 +77,7 @@ body{background:var(--paper);color:var(--ink)}.pill{background:#29334b;color:#b8
   <button class="game" onclick="startGame('paint')"><span class="emoji">🎨</span><span><strong>Цветная мастерская</strong><small>Раскрась фигуру по образцу</small></span></button>
   <button class="game" onclick="startGame('book')"><span class="emoji">🔤</span><span><strong>Букварик</strong><small>Узнаём буквы и собираем слова</small></span></button>
  </div>
+ <section class="panel" id="coachPanel"><b>🧠 Помощник обучения</b><p class="note" id="coachAdvice" style="margin:8px 0 0">Я подбираю сложность по результатам игр. Базовые рекомендации работают без интернета.</p><div class="note" id="connectionStatus" style="margin-top:7px">● Автономный режим · результаты сохраняются на устройстве</div></section>
  <div class="section-title">Наши успехи</div>
  <section class="panel">
   <div class="stats">
@@ -112,7 +113,7 @@ body{background:var(--paper);color:var(--ink)}.pill{background:#29334b;color:#b8
   <button class="secondary" style="width:100%;margin-top:8px" onclick="resetData()">Сбросить результаты</button>
  </section>
 </main>
-<footer>Версия 0.3 · Лучше играть вместе со взрослым</footer>
+<footer>Версия 0.4 · Лучше играть вместе со взрослым</footer>
 </div>
 <script src="dictionary.js"></script>
 <script>
@@ -130,8 +131,11 @@ try { data=JSON.parse(localStorage.getItem('tutorData')||'null'); } catch(e) { d
 if(!data || typeof data!=='object') data={attempts:0,correct:0,sessions:0,games:{},events:[]};
 data.attempts=Number(data.attempts)||0; data.correct=Number(data.correct)||0; data.sessions=Number(data.sessions)||0;
 data.games=data.games||{}; data.events=Array.isArray(data.events)?data.events:[];
+data.difficulty=data.difficulty||{sort:1,match:1,count:1,paint:1,book:1};
+['sort','match','count','paint','book'].forEach(k=>{data.difficulty[k]=Math.max(1,Math.min(3,Number(data.difficulty[k])||1))});
 function save(){localStorage.setItem('tutorData',JSON.stringify(data));updateStats()}
-function updateStats(){document.getElementById('total').textContent=data.attempts;document.getElementById('correct').textContent=data.correct;document.getElementById('sessions').textContent=data.sessions}
+function updateStats(){document.getElementById('total').textContent=data.attempts;document.getElementById('correct').textContent=data.correct;document.getElementById('sessions').textContent=data.sessions;updateCoach()}
+function updateCoach(){const el=document.getElementById('coachAdvice');if(!el)return;const keys=['sort','match','count','paint','book'];const names={sort:'фигуры',match:'картинки',count:'счёт',paint:'цвета',book:'буквы и слова'};let best=null;for(const k of keys){const a=data.events.filter(e=>e.game===k).slice(-8);if(a.length>=3){const rate=a.filter(e=>e.ok).length/a.length;if(!best||a.length>best.n)best={k,n:a.length,rate}}}if(!best){el.textContent='Пока мало данных. Начните с коротких игр. Я буду постепенно подбирать количество вариантов и сложность.';return}if(best.rate>=.8)el.textContent='В последних заданиях хорошо получается: '+names[best.k]+'. Сложность может постепенно повышаться.';else if(best.rate<=.4)el.textContent='Сейчас лучше упростить задания по теме «'+names[best.k]+'» и чаще показывать образец. Ошибки — нормальная часть игры.';else el.textContent='Продолжаем практику: '+names[best.k]+'. Сохраняем текущую сложность и смотрим на следующие попытки.'}
 function show(id){const app=document.querySelector('.app');app.classList.remove('screen-in');['home','gameScreen','report'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));void app.offsetWidth;app.classList.add('screen-in')}
 function goHome(){show('home');updateStats()}
 function startGame(type){game=type;step=0;data.sessions++;save();show('gameScreen');document.getElementById('bookTools').classList.toggle('hidden',type!=='book');if(type==='book')buildLevels();nextTask()}
@@ -151,36 +155,29 @@ function record(ok,kind){
  data.games[game]=(data.games[game]||{attempts:0,correct:0});
  data.games[game].attempts++; if(ok)data.games[game].correct++;
  data.events.push({game,ok,kind,at:new Date().toISOString()});
- if(data.events.length>300)data.events.shift(); save();
+ if(data.events.length>300)data.events.shift();
+ if(game!=='book'){const recent=data.events.filter(e=>e.game===game).slice(-8);if(recent.length>=5){const rate=recent.filter(e=>e.ok).length/recent.length;if(rate>=.8)data.difficulty[game]=Math.min(3,data.difficulty[game]+1);else if(rate<=.4)data.difficulty[game]=Math.max(1,data.difficulty[game]-1)}}
+ save();
  if(ok){current.solved=true;document.getElementById('feedback').textContent='Ура! Получилось! ⭐';document.getElementById('next').classList.remove('hidden');}
  else {document.getElementById('feedback').textContent='Ничего страшного. Попробуем ещё раз 🌱';}
 }
 function taskSort(){
  const target=shapes[Math.floor(Math.random()*shapes.length)];current.target=target;
  document.getElementById('prompt').textContent='Найди такую же фигуру';
- const area=document.getElementById('playarea');
- const sample=document.createElement('div');sample.className='target';sample.textContent=target.e;area.append(sample);
- const opts=[target];
- while(opts.length<3){const s=shapes[Math.floor(Math.random()*shapes.length)];if(!opts.some(x=>x.e===s.e))opts.push(s);}
- opts.sort(()=>Math.random()-.5);
- opts.forEach(s=>{
-   const b=document.createElement('button');b.className='choice';b.textContent=s.e;
-   b.setAttribute('aria-label',s.name);
-   b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',s.e!==target.e);if(s.e===target.e)b.classList.add('correct');record(s.e===target.e,'tap');};
-   document.getElementById('choices').append(b);
- });
+ const area=document.getElementById('playarea');const sample=document.createElement('div');sample.className='target';sample.textContent=target.e;area.append(sample);
+ const count=Math.min(shapes.length,1+data.difficulty.sort);const opts=[target];while(opts.length<count){const x=shapes[Math.floor(Math.random()*shapes.length)];if(!opts.some(y=>y.e===x.e))opts.push(x)}opts.sort(()=>Math.random()-.5);
+ opts.forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=x.e;b.setAttribute('aria-label',x.name);b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',x.e!==target.e);if(x.e===target.e)b.classList.add('correct');record(x.e===target.e,'tap')};document.getElementById('choices').append(b)});
 }
 function taskMatch(){
- const target=animals[Math.floor(Math.random()*animals.length)];current.target=target;
- document.getElementById('prompt').textContent='Найди такую же картинку';
- const area=document.getElementById('playarea');const sample=document.createElement('div');sample.className='target';sample.textContent=target;area.append(sample);
- const opts=[target];while(opts.length<3){let x=animals[Math.floor(Math.random()*animals.length)];if(!opts.includes(x))opts.push(x)}opts.sort(()=>Math.random()-.5);
- opts.forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=x;b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',x!==target);if(x===target)b.classList.add('correct');record(x===target,'tap');};document.getElementById('choices').append(b)});
+ const target=animals[Math.floor(Math.random()*animals.length)];current.target=target;document.getElementById('prompt').textContent='Найди такую же картинку';
+ const sample=document.createElement('div');sample.className='target';sample.textContent=target;document.getElementById('playarea').append(sample);
+ const count=Math.min(4,1+data.difficulty.match);const opts=[target];while(opts.length<count){const x=animals[Math.floor(Math.random()*animals.length)];if(!opts.includes(x))opts.push(x)}opts.sort(()=>Math.random()-.5);
+ opts.forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=x;b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',x!==target);if(x===target)b.classList.add('correct');record(x===target,'tap')};document.getElementById('choices').append(b)});
 }
 function taskCount(){
- const n=1+Math.floor(Math.random()*3);current.target=n;document.getElementById('prompt').textContent='Сколько здесь предметов?';
- const area=document.getElementById('playarea');const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:52px';for(let i=0;i<n;i++){let s=document.createElement('span');s.textContent='🐱';row.append(s)}area.append(row);
- [1,2,3].sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=String(x);b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',x!==n);if(x===n)b.classList.add('correct');record(x===n,'tap')};document.getElementById('choices').append(b)});
+ const max=2+data.difficulty.count;const n=1+Math.floor(Math.random()*max);current.target=n;document.getElementById('prompt').textContent='Сколько здесь предметов?';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:52px';for(let i=0;i<n;i++){const x=document.createElement('span');x.textContent='🐱';row.append(x)}document.getElementById('playarea').append(row);
+ const opts=new Set([n]);while(opts.size<Math.min(max,4))opts.add(1+Math.floor(Math.random()*max));[...opts].sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement('button');b.className='choice';b.textContent=String(x);b.onclick=()=>{if(current.solved)return;b.classList.toggle('wrong',x!==n);if(x===n)b.classList.add('correct');record(x===n,'tap')};document.getElementById('choices').append(b)});
 }
 function taskPaint(){
  const c=colors[Math.floor(Math.random()*colors.length)];current.target=c;
@@ -188,7 +185,7 @@ function taskPaint(){
  const area=document.getElementById('playarea');
  const sample=document.createElement('div');sample.style.cssText='width:74px;height:74px;border-radius:18px;background:'+c.c+';border:3px solid #fff;box-shadow:0 0 0 1px #dce1ea';area.append(sample);
  const hint=document.createElement('div');hint.className='note';hint.textContent='Найди цвет, который совпадает с образцом';area.append(hint);
- colors.forEach(x=>{const b=document.createElement('button');b.className='swatch';b.style.background=x.c;b.setAttribute('aria-label',x.n);b.onclick=()=>{if(current.solved)return;b.style.outline=x===c?'3px solid #16865b':'3px solid #e08b8b';record(x===c,'tap');};document.getElementById('choices').append(b)});
+ const paintOptions=colors.slice(0,Math.min(4,1+data.difficulty.paint));if(!paintOptions.includes(c))paintOptions[paintOptions.length-1]=c;paintOptions.sort(()=>Math.random()-.5);paintOptions.forEach(x=>{const b=document.createElement('button');b.className='swatch';b.style.background=x.c;b.setAttribute('aria-label',x.n);b.onclick=()=>{if(current.solved)return;b.style.outline=x===c?'3px solid #16865b':'3px solid #e08b8b';record(x===c,'tap');};document.getElementById('choices').append(b)});
 }
 
 // Букварик: словарь загружается один раз и сохраняется на устройстве.
@@ -207,7 +204,7 @@ async function taskBook(){await loadBookDictionary();document.getElementById('bo
 let built=[];const answer=document.createElement('div');answer.className='word-card';answer.style.minHeight='66px';answer.textContent='＿ '.repeat(chars.length);area.append(answer);let poolLetters=chars.slice();const alphabet='абвгдеёжзийклмнопрстуфхцчшщыьъэюя';while(poolLetters.length<Math.min(chars.length+3,12))poolLetters.push(alphabet[Math.floor(Math.random()*alphabet.length)]);poolLetters.sort(()=>Math.random()-.5);poolLetters.forEach(ch=>{let b=document.createElement('button');b.className='letter-choice';b.textContent=ch.toLocaleUpperCase('ru');b.onclick=()=>{if(current.solved||b.disabled)return;built.push(ch);b.disabled=true;answer.textContent=built.map(x=>x.toLocaleUpperCase('ru')).join(' ');if(built.length===chars.length){record(built.join('')===target.word,'build-word');if(built.join('')!==target.word){built=[];answer.textContent='＿ '.repeat(chars.length);document.querySelectorAll('.letter-choice').forEach(x=>x.disabled=false)}}};document.getElementById('choices').append(b)});const hint=document.createElement('div');hint.className='book-status';hint.textContent='Нажимай на буквы по порядку. Можно вернуться к выбору картинки.';area.append(hint)}
 
 function finish(){document.getElementById('bar').style.width='100%';document.getElementById('prompt').textContent='Ты молодец!';document.getElementById('playarea').innerHTML='<div style="font-size:76px">🌟🎉🌟</div>';document.getElementById('choices').innerHTML='';document.getElementById('feedback').textContent='Игра закончена. Можно отдохнуть.';document.getElementById('next').classList.add('hidden');const b=document.createElement('button');b.className='primary';b.textContent='На главную';b.onclick=goHome;document.getElementById('choices').append(b)}
-function showReport(){show('report');let lines=[];for(let [k,v] of Object.entries(data.games||{})){lines.push(`<p><b>${({sort:'Сортер',match:'Найди пару',count:'Счёт',paint:'Раскраска',book:'Букварик'})[k]||k}:</b> ${v.correct} правильных из ${v.attempts} попыток.</p>`)}document.getElementById('reportText').innerHTML=`Всего попыток: <b>${data.attempts}</b><br>Правильных ответов: <b>${data.correct}</b><br>Начато игр: <b>${data.sessions}</b>${lines.join('')||'<p>Пока нет результатов. Можно начать с любой игры.</p>'}<p>Смотрите не только на правильность, но и на интерес, усталость и необходимость подсказки. Взрослый может отмечать эти наблюдения отдельно.</p>`}
+function showReport(){show('report');let lines=[];for(let [k,v] of Object.entries(data.games||{})){lines.push(`<p><b>${({sort:'Сортер',match:'Найди пару',count:'Счёт',paint:'Раскраска',book:'Букварик'})[k]||k}:</b> ${v.correct} правильных из ${v.attempts} попыток. Уровень сейчас: ${data.difficulty[k]||1} из 3.</p>`)}document.getElementById('reportText').innerHTML=`Всего попыток: <b>${data.attempts}</b><br>Правильных ответов: <b>${data.correct}</b><br>Начато игр: <b>${data.sessions}</b>${lines.join('')||'<p>Пока нет результатов. Можно начать с любой игры.</p>'}<p><b>Как работает адаптация:</b> приложение анализирует последние ответы отдельно по каждой игре. При устойчиво успешных ответах добавляет варианты; если часто ошибается — уменьшает сложность. Это простое локальное правило, не заключение ИИ и не оценка развития.</p><p>Смотрите также на интерес, усталость и необходимость подсказки. Эти наблюдения важнее одного процента правильных ответов.</p><p>Данные хранятся только на устройстве. Облачный ИИ пока не подключён.</p>`}
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='igrovoy-repetitor-rezultaty.json';a.click();URL.revokeObjectURL(a.href)}
 function resetData(){if(confirm('Удалить все сохранённые результаты на этом устройстве?')){localStorage.removeItem('tutorData');data={attempts:0,correct:0,sessions:0,games:{},events:[]};showReport()}}
 updateStats();
